@@ -11,6 +11,10 @@ env:
   CONFIGURATION: Release
 
 jobs:
+  permissions:
+    contents: read
+    id-token: write
+    
   build:
     runs-on: ubuntu-latest
 
