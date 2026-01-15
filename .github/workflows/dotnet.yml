@@ -52,11 +52,11 @@ jobs:
 
       - name: Pack
         run: dotnet pack -p:Version=${{ steps.gitversion.outputs.majorMinorPatch }} --configuration ${{ env.CONFIGURATION }} SecurityTxt
-        if: github.event_name != 'pull_request'
+        #if: github.event_name != 'pull_request'
 
       - name: Publish the package to GPR
         run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg
-        if: github.event_name != 'pull_request'
+        #if: github.event_name != 'pull_request'
   
       - name: NuGet login
         uses: NuGet/login@v1
