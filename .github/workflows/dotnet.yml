@@ -52,3 +52,14 @@ jobs:
       - name: Publish the package to GPR
         run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg
         if: github.event_name != 'pull_request'
+  
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: nuget_login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+        #if: github.event_name != 'pull_request'
+        
+      - name: Publish the package to Nuget.org
+        run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+        #if: github.event_name != 'pull_request'
