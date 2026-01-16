@@ -14,6 +14,7 @@ builder
         .WithCanonical("https://example.com/.well-known/security.txt")
         .WithPolicy("https://example.com/security-policy.html")
         .WithHiring("https://example.com/jobs.html")
+        .WithCsaf("https://example.com/.well-known/csaf/provider-metadata.json")
         .Build();
 });
 

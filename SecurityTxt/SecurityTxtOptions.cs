@@ -53,6 +53,12 @@ namespace SecurityTxt
         /// Remember to include "https://".
         /// </summary>
         public string[]? Hiring { get; set; }
+        
+        /// <summary>
+        /// A link to the provider-metadata.json of your CSAF (Common Security Advisory Framework) provider.
+        /// Remember to include "https://".
+        /// </summary>
+        public string[]? Csaf { get; set; }
 
         public override string ToString()
         {
@@ -65,6 +71,7 @@ namespace SecurityTxt
             AppendIfExists(nameof(Canonical), Canonical);
             AppendIfExists(nameof(Policy), Policy);
             AppendIfExists(nameof(Hiring), Hiring);
+            AppendIfExists("CSAF", Csaf);
             return sb.ToString().Trim();
 
             void AppendIfExists(string name, string[]? values)
