@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/WebApplicationTest/WebApplicationTest.csproj" />
+  </Folder>
+  <Project Path="SecurityTxt.Tests/SecurityTxt.Tests.csproj" />
+  <Project Path="SecurityTxt/SecurityTxt.csproj" />
+</Solution>
