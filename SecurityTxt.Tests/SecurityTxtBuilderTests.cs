@@ -130,5 +130,20 @@ namespace SecurityTxt.Tests
             // Assert
             result.Hiring.ShouldContain(hiring);
         }
+
+        [Fact]
+        public void Set_Csaf()
+        {
+            // Arrange
+            var csaf = "csaf";
+            
+            // Act
+            var result = _builder
+                .WithCsaf(csaf)
+                .Build();
+            
+            // Assert
+            result.Csaf.ShouldContain(csaf);
+        }
     }
 }
