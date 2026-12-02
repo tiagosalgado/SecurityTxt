@@ -1,38 +1,43 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <RootNamespace>SecurityTxt</RootNamespace>
+
+        <IsAotCompatible>true</IsAotCompatible>
+        <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+        <!-- Package -->
         <IsPackable>true</IsPackable>
-        <Nullable>enable</Nullable>
         <PackageId>SecurityTxt</PackageId>
         <Authors>Tiago Salgado</Authors>
-        <RepositoryUrl>https://github.com/tiagosalgado/SecurityTxt</RepositoryUrl>
-        <Description>
-            This package offers a seamless solution for .NET applications to effortlessly integrate the security.txt file as middleware.
-            Security.txt, a proposed standard by IETF, serves as a mechanism for website owners to communicate security-related information to security researchers, bug bounty hunters, and other concerned parties.
-        </Description>
-        <PackageTags>security;security.txt;rfc9116;aspnetcore</PackageTags>
+        <Description>ASP.NET Core middleware and endpoint that serve an RFC 9116 security.txt file, configured in code or from appsettings.json.</Description>
+        <PackageTags>security;security.txt;rfc9116;aspnetcore;middleware</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/tiagosalgado/SecurityTxt</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/tiagosalgado/SecurityTxt</RepositoryUrl>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-
-        <!-- Source Link for debugging -->
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+        <!-- Fail the build on unintended public API breaks against the last published version. -->
+        <EnablePackageValidation>true</EnablePackageValidation>
+        <PackageValidationBaselineVersion>0.0.5</PackageValidationBaselineVersion>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.9" />
-      <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
-      <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
+
     <ItemGroup>
-        <None Include="../README.md" Pack="true" PackagePath="\"/>
+        <InternalsVisibleTo Include="SecurityTxt.Tests" />
     </ItemGroup>
+
     <ItemGroup>
-        <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All"/>
+        <None Include="../README.md" Pack="true" PackagePath="/" />
     </ItemGroup>
 
 </Project>
