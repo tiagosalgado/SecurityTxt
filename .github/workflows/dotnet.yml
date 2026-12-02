@@ -61,10 +61,9 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
+          # No source-url here: it adds a second package source, which breaks
+          # restore under central package management (NU1507 as error).
           global-json-file: global.json
-          source-url: https://nuget.pkg.github.com/tiagosalgado/index.json
-        env:
-          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup GitVersion
         uses: GitTools/actions/gitversion/setup@220647997b450f3e9364b6cf6a357197f17d924b # v4.7.2
@@ -79,7 +78,7 @@ jobs:
         run: dotnet pack --configuration ${{ env.CONFIGURATION }} -p:Version=${{ steps.gitversion.outputs.majorMinorPatch }} SecurityTxt
 
       - name: Publish the package to GPR
-        run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg --skip-duplicate
+        run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg --api-key "${{ secrets.GITHUB_TOKEN }}" --source https://nuget.pkg.github.com/tiagosalgado/index.json --skip-duplicate
 
       - name: NuGet login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
