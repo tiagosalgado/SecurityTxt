@@ -6,65 +6,90 @@ on:
   pull_request:
     branches: [ "master" ]
 
+permissions:
+  contents: read
+
 env:
-  DOTNET_VERSION: '8.0.x'
   CONFIGURATION: Release
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  build:
-    permissions:
-      contents: read
-      id-token: write
-      packages: write
-    
-    runs-on: ubuntu-latest
+  test:
+    name: Build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          # SDK from global.json, plus the .NET 10 runtime for the net10.0 tests.
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration ${{ env.CONFIGURATION }}
+
+      - name: Test
+        run: dotnet test --no-build --configuration ${{ env.CONFIGURATION }}
+
+      # Runs package validation against the last published version.
+      - name: Pack
+        run: dotnet pack --no-build --configuration ${{ env.CONFIGURATION }} SecurityTxt
+
+  publish:
+    name: Publish
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
           source-url: https://nuget.pkg.github.com/tiagosalgado/index.json
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup GitVersion
-        uses: gittools/actions/gitversion/setup@v4.2.0
+        uses: GitTools/actions/gitversion/setup@389fe43e6b0189b98c40c43553070ac029304635 # v5.0.0
         with:
-          versionSpec: '6.4.x'
+          versionSpec: '6.8.x'
 
       - name: Determine SemVer
         id: gitversion
-        uses: gittools/actions/gitversion/execute@v4.2.0
-
-      - name: Restore dependencies
-        run: dotnet restore
-
-      - name: Build
-        run: dotnet build --no-restore
-
-      - name: Test
-        run: dotnet test --no-build --verbosity normal
+        uses: GitTools/actions/gitversion/execute@389fe43e6b0189b98c40c43553070ac029304635 # v5.0.0
 
       - name: Pack
-        run: dotnet pack -p:Version=${{ steps.gitversion.outputs.majorMinorPatch }} --configuration ${{ env.CONFIGURATION }} SecurityTxt
-        if: github.event_name != 'pull_request'
+        run: dotnet pack --configuration ${{ env.CONFIGURATION }} -p:Version=${{ steps.gitversion.outputs.majorMinorPatch }} SecurityTxt
 
       - name: Publish the package to GPR
-        run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg
-        if: github.event_name != 'pull_request'
-  
+        run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg --skip-duplicate
+
       - name: NuGet login
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: nuget_login
         with:
           user: ${{ secrets.NUGET_USER }}
-        if: github.event_name != 'pull_request'
-        
-      - name: Publish the package to Nuget.org
-        run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
-        if: github.event_name != 'pull_request'
+
+      - name: Publish the package to NuGet.org
+        run: dotnet nuget push SecurityTxt/bin/Release/*.nupkg --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
